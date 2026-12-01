@@ -1,0 +1,13 @@
+{
+  "name": "Gym Log - Registro de entrenamiento",
+  "short_name": "Gym Log",
+  "description": "Registro de series, volumen y análisis Pareto de entrenamientos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1117",
+  "theme_color": "#0e1117",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

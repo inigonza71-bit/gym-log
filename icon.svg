@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="120" fill="#171c25"/>
+<g fill="#8b9cff"><rect x="64" y="215" width="72" height="82" rx="18"/><rect x="376" y="215" width="72" height="82" rx="18"/><rect x="136" y="239" width="240" height="34" rx="17"/><rect x="104" y="178" width="40" height="156" rx="15"/><rect x="368" y="178" width="40" height="156" rx="15"/></g>
+<path d="M170 168h172v176H170z" fill="#57d6a0" opacity=".14"/>
+<text x="256" y="315" text-anchor="middle" font-family="Arial,sans-serif" font-size="128" font-weight="bold" fill="#57d6a0">G</text>
+</svg>

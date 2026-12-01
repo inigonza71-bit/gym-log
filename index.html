@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Log · Entrenamiento</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0e1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0e1117;--panel:#171c25;--panel2:#202735;--line:#30394a;--text:#f1f4f8;--muted:#9ba7b8;--accent:#8b9cff;--green:#57d6a0;--yellow:#f6c65b;--red:#ff7f8e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 14px 60px}.header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 5px}p{margin:0;color:var(--muted)}.buttons{display:flex;flex-wrap:wrap;gap:8px}
+button{border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);padding:10px 13px;font-weight:650;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#101522}button.danger{color:var(--red)}button.small{padding:7px 10px;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:14px}
+.panel h2{font-size:17px;margin:0 0 12px}.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+input,select{width:100%;background:#10151d;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);font:inherit}
+input[type="number"]{padding:8px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--panel2);border-radius:12px;padding:13px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:3px}
+.exercise{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:11px;overflow:hidden}
+.exercise-head{padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2)}
+.exercise-head input{font-size:16px;font-weight:700;max-width:500px;background:transparent;border:0;padding:5px 3px}
+.ex-total{text-align:right;white-space:nowrap}.ex-total small{display:block;color:var(--muted);font-size:11px}.ex-total strong{font-size:16px}
+.sets{padding:12px 13px}.set-head,.set-row{display:grid;grid-template-columns:42px 1fr 1fr 40px;gap:8px;align-items:center}
+.set-head{color:var(--muted);font-size:12px;margin-bottom:7px}.set-row{margin-bottom:7px}.set-row .idx{color:var(--muted);text-align:center}
+.set-row button{padding:6px;border:0;background:transparent;color:var(--muted)}
+.exercise-actions{display:flex;gap:7px;padding:0 13px 12px}
+#paretoBars{display:flex;flex-direction:column;gap:10px}.pareto-row{display:grid;grid-template-columns:minmax(90px,180px) 1fr 65px;gap:9px;align-items:center;font-size:13px}
+.bar-track{height:13px;background:#293140;border-radius:20px;overflow:hidden}.bar{height:100%;border-radius:20px;background:var(--accent)}
+.pareto-row.in80 .bar{background:var(--green)}.pareto-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#paretoSummary{color:var(--green);font-weight:650;margin-bottom:12px}.muted{color:var(--muted);font-size:12px}.hidden{display:none}
+@media(max-width:600px){main{padding:15px 11px 40px}.header{flex-direction:column} .time-grid,.summary{grid-template-columns:1fr 1fr}.time-grid .duration{grid-column:span 2}.exercise-head{align-items:flex-start}.exercise-head input{min-width:0}.pareto-row{grid-template-columns:90px 1fr 58px}.set-head,.set-row{grid-template-columns:32px 1fr 1fr 32px}.panel{padding:12px}}
+</style>
+</head>
+<body><main>
+<div class="header">
+<div><h1>🏋️ Registro de entrenamiento</h1><p>Registra series, volumen y análisis Pareto</p></div>
+<div class="buttons"><button id="exportBtn">Exportar JSON</button><button id="resetBtn" class="danger">Reiniciar</button></div>
+</div>
+
+<section class="panel">
+<h2>⏱️ Horario</h2>
+<div class="time-grid">
+<div><label for="start">Hora de inicio</label><input id="start" type="datetime-local"></div>
+<div><label for="end">Hora de fin</label><input id="end" type="datetime-local"></div>
+<div class="duration"><label>Duración</label><div class="stat"><strong id="duration">—</strong></div></div>
+</div></section>
+
+<section class="panel">
+<h2>📊 Resumen</h2>
+<div class="summary">
+<div class="stat"><span>Series registradas</span><strong id="setCount">0</strong></div>
+<div class="stat"><span>Volumen total</span><strong id="totalVolume">0 kg·reps</strong></div>
+<div class="stat"><span>Ejercicios</span><strong id="exerciseCount">0</strong></div>
+</div></section>
+
+<div id="exerciseList"></div>
+<div style="margin:12px 0 22px"><button class="primary" id="addExercise">＋ Añadir ejercicio</button></div>
+
+<section class="panel">
+<h2>🎯 Pareto de volumen (80/20)</h2>
+<p id="paretoSummary">Añade series para ver el análisis.</p>
+<div id="paretoBars"></div>
+<p class="muted" style="margin-top:12px">El volumen se calcula como kilos × repeticiones por serie. El Pareto ordena los ejercicios de mayor a menor volumen y muestra el porcentaje acumulado. Los ejercicios en verde son los que contribuyen hasta alcanzar aproximadamente el 80 %.</p>
+</section>
+</main>
+<script>
+const defaults=["Calentamiento","Leg press horizontal","Leg curl tumbado","Hacka","Abducción - Adducción","Leg extension","Standing calf rise","Ski","Remo"];
+const $=id=>document.getElementById(id);
+let state={start:"",end:"",exercises:defaults.map(n=>({name:n,sets:[{kg:"",reps:""},{kg:"",reps:""},{kg:"",reps:""}]}))};
+function nowLocal(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function load(){try{const saved=localStorage.getItem("gym-log-v1");if(saved)state=JSON.parse(saved)}catch(e){}}
+function save(){state.start=$("start").value;state.end=$("end").value;try{localStorage.setItem("gym-log-v1",JSON.stringify(state))}catch(e){}}
+function volume(ex){return ex.sets.reduce((sum,s)=>sum+(Number(s.kg)||0)*(Number(s.reps)||0),0)}
+function fmt(n){return Math.round(n).toLocaleString("es-ES")}
+function render(){
+ const list=$("exerciseList");list.innerHTML="";
+ state.exercises.forEach((ex,ei)=>{
+  const card=document.createElement("section");card.className="exercise";
+  const head=document.createElement("div");head.className="exercise-head";
+  const name=document.createElement("input");name.value=ex.name;name.setAttribute("aria-label","Nombre del ejercicio");
+  name.addEventListener("input",()=>{ex.name=name.value;save();updateSummary()});
+  const total=document.createElement("div");total.className="ex-total";total.innerHTML=`<small>Volumen ejercicio</small><strong>${fmt(volume(ex))} kg·reps</strong>`;
+  head.append(name,total);card.append(head);
+  const sets=document.createElement("div");sets.className="sets";
+  const hdr=document.createElement("div");hdr.className="set-head";hdr.innerHTML="<span>Serie</span><span>Kilos</span><span>Reps</span><span></span>";sets.append(hdr);
+  ex.sets.forEach((s,si)=>{
+   const row=document.createElement("div");row.className="set-row";
+   const ix=document.createElement("span");ix.className="idx";ix.textContent=si+1;
+   const kg=document.createElement("input");kg.type="number";kg.min="0";kg.step="0.5";kg.placeholder="kg";kg.value=s.kg;kg.setAttribute("aria-label",`Serie ${si+1} kilos`);
+   const reps=document.createElement("input");reps.type="number";reps.min="0";reps.step="1";reps.placeholder="reps";reps.value=s.reps;reps.setAttribute("aria-label",`Serie ${si+1} repeticiones`);
+   [kg,reps].forEach((input,idx)=>input.addEventListener("input",()=>{s[idx===0?"kg":"reps"]=input.value;save();updateSummary();total.innerHTML=`<small>Volumen ejercicio</small><strong>${fmt(volume(ex))} kg·reps</strong>`;updatePareto()}));
+   const del=document.createElement("button");del.textContent="×";del.title="Eliminar serie";del.onclick=()=>{ex.sets.splice(si,1);save();render()};
+   row.append(ix,kg,reps,del);sets.append(row);
+  });
+  card.append(sets);
+  const actions=document.createElement("div");actions.className="exercise-actions";
+  const add=document.createElement("button");add.className="small";add.textContent="＋ Serie";add.onclick=()=>{ex.sets.push({kg:"",reps:""});save();render()};
+  const remove=document.createElement("button");remove.className="small danger";remove.textContent="Eliminar ejercicio";remove.onclick=()=>{state.exercises.splice(ei,1);save();render()};
+  actions.append(add,remove);card.append(actions);list.append(card);
+ });
+ updateSummary();updatePareto();
+}
+function updateSummary(){
+ const all=state.exercises.reduce((a,e)=>a+e.sets.length,0);
+ const total=state.exercises.reduce((a,e)=>a+volume(e),0);
+ $("setCount").textContent=all;$("totalVolume").textContent=fmt(total)+" kg·reps";$("exerciseCount").textContent=state.exercises.length;
+ const st=$("start").value,en=$("end").value;
+ if(st&&en){let mins=(new Date(en)-new Date(st))/60000;if(mins>=0){let h=Math.floor(mins/60),m=Math.round(mins%60);$("duration").textContent=h?`${h} h ${m} min`:`${m} min`}else $("duration").textContent="—"}else $("duration").textContent="—";
+}
+function updatePareto(){
+ const arr=state.exercises.map((e,i)=>({name:e.name||`Ejercicio ${i+1}`,v:volume(e)})).filter(e=>e.v>0).sort((a,b)=>b.v-a.v);
+ const total=arr.reduce((s,e)=>s+e.v,0);const div=$("paretoBars");div.innerHTML="";
+ if(!total){$("paretoSummary").textContent="Añade kilos y repeticiones para ver el análisis.";return}
+ let cum=0,thresholdIndex=-1;
+ arr.forEach((e,i)=>{cum+=e.v;if(thresholdIndex<0&&cum/total>=.8)thresholdIndex=i});
+ const names=arr.slice(0,thresholdIndex+1).map(e=>e.name);
+ $("paretoSummary").textContent=`${thresholdIndex+1} de ${arr.length} ejercicios (${Math.round((thresholdIndex+1)/arr.length*100)} %) concentran el 80 % del volumen aproximadamente.`;
+ cum=0;arr.forEach((e,i)=>{cum+=e.v;let pct=e.v/total*100,cpct=cum/total*100;const row=document.createElement("div");row.className="pareto-row"+(i<=thresholdIndex?" in80":"");row.innerHTML=`<div class="pareto-name" title="${e.name.replaceAll('"','&quot;')}">${e.name}</div><div class="bar-track"><div class="bar" style="width:${pct}%"></div></div><div>${pct.toFixed(1)}%<br><small class="muted">${cpct.toFixed(0)}% acum.</small></div>`;div.append(row)});
+}
+$("addExercise").onclick=()=>{state.exercises.push({name:"Nuevo ejercicio",sets:[{kg:"",reps:""},{kg:"",reps:""},{kg:"",reps:""}]});save();render();window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})};
+["start","end"].forEach(id=>$(id).addEventListener("change",()=>{save();updateSummary()}));
+$("exportBtn").onclick=()=>{save();const payload={...state,generatedAt:new Date().toISOString(),duration:$("duration").textContent,totalVolume:state.exercises.reduce((s,e)=>s+volume(e),0),exerciseVolumes:state.exercises.map(e=>({name:e.name,volume:volume(e),sets:e.sets}))};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`entrenamiento-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)};
+$("resetBtn").onclick=()=>{if(confirm("¿Borrar el entrenamiento actual y empezar de nuevo?")){localStorage.removeItem("gym-log-v1");state={start:nowLocal(),end:"",exercises:defaults.map(n=>({name:n,sets:[{kg:"",reps:""},{kg:"",reps:""},{kg:"",reps:""}]}))};$("start").value=state.start;$("end").value="";render()}};
+load();$("start").value=state.start||nowLocal();$("end").value=state.end||"";render();save();
+</script>
+</body></html>
