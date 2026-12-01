@@ -67,7 +67,7 @@ input[type="number"]{padding:8px}
 <div class="savebar"><button class="primary" id="addExercise">＋ Añadir ejercicio</button><button class="save" id="saveSession">💾 Guardar entrenamiento</button></div>
 
 <section class="panel">
-<h2>🎯 Pareto de volumen (80/20)</h2>
+<h2>🎯 Pareto de volumen</h2>
 <p id="paretoSummary">Añade kilos y repeticiones para ver el análisis.</p>
 <div id="paretoBars"></div>
 <p class="muted" style="margin-top:12px">Volumen = kilos × repeticiones por serie. Los ejercicios en verde son los que suman aproximadamente el 80 % del volumen.</p>
@@ -93,10 +93,9 @@ input[type="number"]{padding:8px}
 <script>
 const KEY="gym-log-v2";
 const TYPES={
-"Pierna":["Calentamiento","Leg press horizontal","Leg curl tumbado","Hacka","Abducción - Adducción","Leg extension","Standing calf rise","Ski","Remo"],
-"Pecho y hombros":["Press banca","Press inclinado mancuernas","Aperturas en polea","Press militar","Elevaciones laterales","Pájaros","Fondos"],
-"Espalda y bíceps":["Dominadas","Jalón al pecho","Remo con barra","Remo en polea","Pullover","Curl con barra","Curl martillo"],
-"Brazos (tríceps y bíceps)":["Curl con barra","Curl inclinado","Curl martillo","Press francés","Extensión en polea","Fondos en banco"],
+"Pierna":["Leg press horizontal","Leg curl","Hacka","Abducción - Adducción","Leg extension","Standing calf rise"],
+"Pecho y hombros":["Flexiones y fondos","Press banca","Elevaciones laterales","Pectoral fly","Incline press","Extensión de tríceps polea"],
+"Espalda y bíceps":["Dominadas","Jalón al pecho","Remo sentado","Rear delt apertures","Curl de bíceps"],
 "Libre":[]
 };
 const $=id=>document.getElementById(id);
